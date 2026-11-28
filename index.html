@@ -167,6 +167,8 @@ label.f input:focus,label.f textarea:focus{outline:none;border-color:var(--gold)
 .toast:empty{display:none}
 .sheet{align-self:stretch;padding:calc(var(--u)*1) calc(var(--u)*1.6) calc(var(--u)*1.2);border-top:calc(var(--u)*.6) solid var(--wood)}
 .sheet h4,.note h4{margin:0 0 .3em;font-size:max(11px,calc(var(--u)*1.25));letter-spacing:.2em;color:#7a5a10}
+.sheet.done{cursor:pointer}
+.sheet.done h4{color:var(--seal)}
 .sheet p{margin:0;font-size:max(14px,calc(var(--u)*1.9*var(--fs)))}
 .sheet p + p{margin-top:.3em}
 .sheet .slot{border-color:#8a6a1c;background:rgba(138,106,28,.12)}
@@ -259,6 +261,44 @@ label.f input:focus,label.f textarea:focus{outline:none;border-color:var(--gold)
   .stamp.go{animation:stampfade 1.15s ease forwards}
   .bg{transition:none}
 }
+
+/* ══════════ 終章：門鎖 → 重組金鑰 → 學期回饋 → 最終祝福 ══════════ */
+.unit.finale{border-color:var(--gold);border-width:2px;background:linear-gradient(90deg,rgba(242,191,78,.24),rgba(38,26,18,.85) 60%)}
+.fin-wrap{position:absolute;inset:0;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:calc(var(--u)*2.2) calc(var(--u)*4)}
+.fin{width:100%;max-width:calc(var(--u)*86);margin:auto 0;gap:calc(var(--u)*1)}
+.fin h2{margin:0;font-family:var(--font-display);font-weight:900;font-size:max(18px,calc(var(--u)*3));letter-spacing:.04em;line-height:1.25;text-wrap:balance}
+#fin-body{display:flex;flex-direction:column;gap:calc(var(--u)*1)}
+.fin-intro{margin:0;font-family:var(--font-talk);font-size:max(13px,calc(var(--u)*1.55))}
+.fin-h{margin:.3em 0 0;font-size:max(13px,calc(var(--u)*1.5));letter-spacing:.15em;color:var(--gold)}
+.fin-slots{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:calc(var(--u)*.5)}
+.fin-slot{display:grid;grid-template-columns:2em 1fr;align-items:center;gap:.6em;min-height:2.3em;padding:.3em .8em;border:1px dashed rgba(241,226,191,.5);border-radius:calc(var(--u)*.8);font-family:var(--font-talk);font-size:max(14px,calc(var(--u)*1.7))}
+.fin-slot b{color:var(--gold);font-family:var(--font-display);text-align:center}
+.fin-slot.filled{border-style:solid;border-color:var(--gold);background:rgba(242,191,78,.12)}
+.fin-slot.next{box-shadow:0 0 0 2px var(--gold)}
+.fin-pool{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.6)}
+.fin-pick{border:max(2px,calc(var(--u)*.18)) solid var(--cream);border-radius:calc(var(--u)*1);background:rgba(38,26,18,.95);padding:.45em .9em;font-family:var(--font-talk);font-size:max(14px,calc(var(--u)*1.7));text-align:left;line-height:1.4}
+.fin-pick:hover{border-color:var(--gold)}
+.fin-pick.bad{animation:shake .38s ease;border-color:#ff9a84}
+.fin-bless{margin:0;padding:calc(var(--u)*1.2) calc(var(--u)*1.6);background:var(--paper);color:var(--dark);border-radius:calc(var(--u)*.6);border-top:calc(var(--u)*.6) solid var(--seal);font-family:var(--font-talk);font-size:max(15px,calc(var(--u)*1.9));line-height:1.75;white-space:pre-line}
+.fin-keys{margin:0;padding-left:1.6em;font-family:var(--font-talk);font-size:max(14px,calc(var(--u)*1.6));line-height:1.6}
+.fin-count{margin:0;font-size:max(12px,calc(var(--u)*1.3));font-weight:700;letter-spacing:.08em;color:var(--gold)}
+.fin-q{margin:0;font-family:var(--font-talk);font-size:max(15px,calc(var(--u)*2));font-weight:700;line-height:1.5}
+.fin-opts{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.7)}
+.fin-opt{border:max(2px,calc(var(--u)*.18)) solid var(--cream);border-radius:calc(var(--u)*1);background:rgba(38,26,18,.95);padding:.55em .9em;font-family:var(--font-talk);font-weight:700;font-size:max(14px,calc(var(--u)*1.65));text-align:left;line-height:1.4}
+.fin-opt:hover:not(:disabled){border-color:var(--gold)}
+.fin-opt:disabled{cursor:default}
+.fin-opt[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#2b1e15}
+.fin-opt.right{background:rgba(191,220,200,.28);border-color:var(--jade);color:#eaf7ee}
+.fin-opt.wrong{background:rgba(194,53,31,.35);border-color:var(--seal);text-decoration:line-through}
+.fin textarea{width:100%;min-height:7em;resize:vertical;font-size:16px;padding:.5em .7em;background:rgba(0,0,0,.3);border:1px solid rgba(241,226,191,.4);border-radius:calc(var(--u)*.7);color:#fff8e6;font-family:var(--font-ui)}
+.fin-recap{list-style:none;margin:0;padding:0;display:grid;gap:.45em}
+.fin-recap li{display:grid;grid-template-columns:minmax(9em,auto) 1fr;gap:.2em .9em;font-size:max(13px,calc(var(--u)*1.5))}
+.fin-recap b{color:var(--gold)}
+#stage.portrait .fin-wrap{padding-inline:calc(var(--u)*2)}
+#stage.portrait .fin-opts{grid-template-columns:1fr}
+#stage.portrait .fin-recap li{grid-template-columns:1fr}
+.ad-fin-text{border-top:1px solid #e6dbbd;padding:8px 0}
+.ad-fin-text p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
 
 /* ══════════ 老師後台：一般的直向捲動頁面，淺色紙張配色 ══════════ */
 .title-foot{position:absolute;z-index:2;left:calc(var(--u)*6);bottom:calc(var(--u)*2.4);margin:0}
@@ -460,7 +500,7 @@ label.f input:focus,label.f textarea:focus{outline:none;border-color:var(--gold)
     <div class="dock">
       <div class="above">
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
-        <div class="sheet onpaper" id="sheet" hidden><h4>請完成這段話</h4><div class="talk" id="sheet-body"></div></div>
+        <div class="sheet onpaper" id="sheet" hidden><h4 id="sheet-h">請完成這段話</h4><div class="talk" id="sheet-body"></div></div>
         <div class="choices" id="choices" hidden></div>
         <aside class="note onpaper" id="note" hidden></aside>
       </div>
@@ -517,6 +557,19 @@ label.f input:focus,label.f textarea:focus{outline:none;border-color:var(--gold)
         <p class="end-note" id="end-note" hidden></p>
         <label class="end-check" id="end-check" hidden><input type="checkbox" id="end-ok"><span id="end-confirm"></span></label>
         <button class="btn primary" type="button" id="end-menu">回故事選單</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scr-finale" hidden>
+    <div class="fill glow"></div>
+    <div class="fin-wrap">
+      <div class="card fin" id="fin-card">
+        <p class="eyebrow" id="fin-eyebrow"></p>
+        <h2 id="fin-title"></h2>
+        <div id="fin-body"></div>
+        <p class="msg" id="fin-msg" role="alert"></p>
+        <div class="row" id="fin-actions"></div>
       </div>
     </div>
   </section>
@@ -647,7 +700,7 @@ function fit() {
 }
 if (window.ResizeObserver) new ResizeObserver(fit).observe(gameEl);
 window.addEventListener('resize', fit);
-const screens = { title: byId('scr-title'), hub: byId('scr-hub'), brief: byId('scr-brief'), play: byId('scr-play'), end: byId('scr-end') };
+const screens = { title: byId('scr-title'), hub: byId('scr-hub'), brief: byId('scr-brief'), play: byId('scr-play'), end: byId('scr-end'), finale: byId('scr-finale') };
 let view = 'title';
 function show(name) {
   if (view === 'play' && name !== 'play') stopPlay();
@@ -717,7 +770,7 @@ byId('logout').addEventListener('click', () => signOut(''));
 
 /* ══════════ 故事選單：六個主題 × 六個單元 ══════════ */
 function applyUniverse(r) {
-  S.uni = { themes: r.themes || [], units: r.units || [], title: r.title, subtitle: r.subtitle, intro: r.intro };
+  S.uni = { themes: r.themes || [], units: r.units || [], finales: r.finales || [], title: r.title, subtitle: r.subtitle, intro: r.intro };
   S.skew = (r.now || Date.now()) - Date.now();
   document.title = r.title || '島嶼尋光';
   byId('g-title').textContent = r.title || '島嶼尋光';
@@ -770,6 +823,18 @@ function renderHub() {
     if (st.btn) { const b = el('button', 'btn' + (st.key === 'open' || st.key === 'late' ? ' primary' : ''), st.btn); b.type = 'button'; b.addEventListener('click', () => openUnit(u)); act.appendChild(b); }
     li.appendChild(act); list.appendChild(li);
   }
+  const fin = finaleOf(t.no);
+  if (fin && themeAllDone(t.no)) {                /* 終章：這個主題的單元全部通關後（含單元 0）才出現 */
+    const p = S.progress[t.no + '-終章'] || {}, li = el('li', 'unit finale');
+    li.appendChild(el('div', 'no', '終'));
+    const mid = el('div'); mid.appendChild(el('h4', '', fin.title));
+    const sub = el('p');
+    sub.appendChild(el('span', 'chip ' + (p.done ? 'done' : fin.ready ? 'open' : ''), p.done ? '已完成' : fin.ready ? '全部單元都通關了' : '準備中'));
+    sub.append(p.done ? '回顧這學期的學習和老師的祝福' : '解開最後的密碼，寫下這學期的回饋'); mid.appendChild(sub); li.appendChild(mid);
+    const act = el('div', 'act');
+    if (fin.ready) { const b = el('button', 'btn primary', p.done ? '再看一次' : p.started ? '繼續' : '進入'); b.type = 'button'; b.addEventListener('click', () => openFinale(t.no)); act.appendChild(b); }
+    li.appendChild(act); list.appendChild(li);
+  }
 }
 /* 登入畫面的背景圖。雲端硬碟的圖要開放「知道連結的任何人可檢視」，登入前才讀得到。
    直式手機（寬高比 0.7 以下）有設定直式的圖時改用那一張，舞台鋪滿整個螢幕。 */
@@ -810,6 +875,162 @@ function applyCover() {
 async function refreshHub() {
   const r = await call('boot');
   if (r.ok) { applyUniverse(r); if (r.user) { S.user = r.user; S.progress = r.progress || {}; } if (view === 'hub') renderHub(); }
+}
+
+/* ══════════ 終章：門鎖 → 依原曲歌詞順序重組金鑰 → 學期回饋 → 最終祝福 ══════════
+   後台只在學生走到那一步時才送出下一步的內容（金鑰卡片、題目、祝福、回顧）。 */
+const F = { theme: '', data: null, placed: [], used: new Set(), cur: null, blessShown: false };
+const finBody = byId('fin-body'), finMsg = byId('fin-msg'), finActs = byId('fin-actions');
+const finaleOf = theme => ((S.uni && S.uni.finales) || []).find(f => f.theme === theme);
+function themeAllDone(theme) { const us = S.uni.units.filter(u => u.theme === theme); return us.length > 0 && us.every(u => (S.progress[u.code] || {}).done); }
+async function openFinale(theme, fresh) {
+  byId('hub-msg').textContent = ''; busy(true);
+  const r = await call('finale', { theme, fresh: !!fresh });
+  busy(false);
+  if (!r.ok) { if (!S.preview && view === 'hub') byId('hub-msg').textContent = r.error; return r; }
+  Object.assign(F, { theme, data: r, placed: [], used: new Set(), cur: null, blessShown: false });
+  renderFinale(); show('finale');
+  return r;
+}
+async function finStep(step, data) {
+  const r = await call('finale', Object.assign({ theme: F.theme, step }, data || {}));
+  if (r.ok) F.data = r;
+  return r;
+}
+function leaveFinale() {
+  if (S.preview) { S.preview = false; show('title'); A.fin = null; openAdmin(); }
+  else { show('hub'); refreshHub(); }
+}
+function finBtn(text, cls, fn) { const b = el('button', 'btn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; b.addEventListener('click', fn); finActs.appendChild(b); return b; }
+function keysList(keys) { const ol = el('ol', 'fin-keys'); keys.forEach(k => ol.appendChild(el('li', '', k))); return ol; }
+function renderFinale() {
+  const d = F.data, st = d.state;
+  finBody.textContent = ''; finActs.textContent = ''; finMsg.textContent = ''; finMsg.className = 'msg';
+  byId('fin-eyebrow').textContent = [d.story && `《${d.story}》`, d.preview && '老師試玩（不會記錄）'].filter(Boolean).join('　');
+  byId('fin-title').textContent = d.title;
+  finBtn(d.preview ? '回老師後台' : '回故事選單', '', leaveFinale);
+  if (!st.gate) finGate();
+  else if (!st.ordered) finOrder();
+  else if (!st.done) { if (!F.blessShown && d.questions.every(q => !q.done)) finBless(); else finQuestion(); }
+  else finFinal();
+  const wrap = finBody.closest('.fin-wrap'); if (wrap) wrap.scrollTop = 0;
+}
+function finGate() {
+  const d = F.data;
+  if (d.intro) finBody.appendChild(el('p', 'fin-intro', d.intro));
+  const row = el('div', 'gate'), lab = el('label', 'f', '請輸入最後一個單元拿到的通關金鑰'), inp = el('input'), go = el('button', 'btn primary', '解鎖');
+  inp.id = 'fin-gate'; inp.autocomplete = 'off'; inp.maxLength = 80; lab.appendChild(inp); go.type = 'button';
+  row.appendChild(lab); row.appendChild(go); finBody.appendChild(row);
+  const send = async () => {
+    const v = inp.value.trim();
+    if (!v) { finMsg.textContent = '請先輸入金鑰。'; return; }
+    go.disabled = true; const r = await finStep('gate', { answer: v }); go.disabled = false;
+    if (!r.ok) { finMsg.textContent = r.error; sfx('bad'); return; }
+    sfx('ok'); renderFinale();
+  };
+  go.addEventListener('click', send);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
+}
+function finOrder() {
+  const d = F.data;
+  finBody.appendChild(el('p', 'fin-intro', `一路收集的 ${d.n} 段金鑰，都是同一首歌的歌詞。請依照原曲歌詞的順序（不是單元的順序），從第 1 段開始，依序點選下面的卡片。`));
+  const ol = el('ol', 'fin-slots');
+  for (let i = 0; i < d.n; i++) {
+    const li = el('li', 'fin-slot' + (i < F.placed.length ? ' filled' : i === F.placed.length ? ' next' : ''));
+    li.appendChild(el('b', '', String(i + 1))); li.appendChild(el('span', '', F.placed[i] || '')); ol.appendChild(li);
+  }
+  finBody.appendChild(ol);
+  const pool = el('div', 'fin-pool');
+  d.cards.forEach((c, k) => {
+    if (F.used.has(k)) return;
+    const b = el('button', 'fin-pick', c); b.type = 'button';
+    b.addEventListener('click', async () => {
+      const pos = F.placed.length;
+      if (sha256hex(d.salt + '|順序|' + (pos + 1) + '|' + norm(c)) !== d.orderHash[pos]) {
+        sfx('bad'); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
+        finMsg.className = 'msg'; finMsg.textContent = `這一段不是第 ${pos + 1} 段。想一想原曲的歌詞是怎麼唱的。`; return;
+      }
+      sfx('ok'); F.placed.push(c); F.used.add(k);
+      if (F.placed.length < d.n) { renderFinale(); return; }
+      busy(true); const r = await finStep('order', { order: F.placed }); busy(false);
+      if (!r.ok) { F.placed = []; F.used = new Set(); renderFinale(); finMsg.textContent = r.error; return; }
+      F.blessShown = false; renderFinale();
+    });
+    pool.appendChild(b);
+  });
+  finBody.appendChild(pool);
+  if (d.hint) finBtn('提示', '', () => { finMsg.className = 'msg good'; finMsg.textContent = d.hint; });
+}
+function finBless() {
+  const d = F.data;
+  finBody.appendChild(el('p', 'fin-intro', '金鑰全部排對了！這是老師給你的祝福：'));
+  if (d.blessing) finBody.appendChild(el('p', 'fin-bless', d.blessing));
+  finBody.appendChild(keysList(d.keys));
+  finBody.appendChild(el('p', 'fin-intro', `接下來是學期回饋，共 ${d.questions.length} 題：先複習課本概念（不計分），再告訴老師你對這學期課程的想法。`));
+  finBtn('開始學期回饋', 'primary', () => { F.blessShown = true; renderFinale(); });
+}
+function finQuestion() {
+  const d = F.data, qs = d.questions;
+  const q = (F.cur && qs.find(x => x.no === F.cur)) || qs.find(x => !x.done);
+  if (!q) {
+    finBody.appendChild(el('p', 'fin-intro', '學期回饋都完成了，謝謝你！'));
+    finBtn('看最終祝福', 'primary', async () => { busy(true); const r = await finStep('finish'); busy(false); if (!r.ok) { finMsg.textContent = r.error; return; } renderFinale(); });
+    return;
+  }
+  const kind = { '檢索': '課本概念複習（不計分）', '回饋': '課程回饋', '心得': '課程心得' }[q.type] || '';
+  finBody.appendChild(el('p', 'fin-count', `第 ${qs.indexOf(q) + 1} / ${qs.length} 題　${kind}`));
+  finBody.appendChild(el('p', 'fin-q', q.q));
+  if (q.type === '心得') {
+    const min = q.min || 30, words = v => [...v.replace(/[^\u3400-\u9fff\uf900-\ufaffA-Za-z0-9]/g, '')].length;
+    const ta = el('textarea'); ta.id = 'fin-text'; ta.maxLength = 1000; ta.placeholder = `用完整的句子寫，至少 ${min} 個字（標點和空白不算）`;
+    const count = el('p', 'fin-count', `已寫 0 字／至少 ${min} 字`); count.id = 'fin-words';
+    ta.addEventListener('input', () => { finMsg.textContent = ''; const n = words(ta.value); count.textContent = `已寫 ${n} 字／至少 ${min} 字`; count.style.color = n >= min ? 'var(--jade)' : ''; });
+    finBody.appendChild(ta); finBody.appendChild(count);
+    finBtn('送出', 'primary', async () => {
+      const v = ta.value.trim();
+      if (words(v) < min) { finMsg.textContent = `心得要寫滿 ${min} 個字（標點和空白不算），你現在寫了 ${words(v)} 個字。`; return; }
+      busy(true); const r = await finStep('answer', { no: q.no, answer: v }); busy(false);
+      if (!r.ok) { finMsg.textContent = r.error; return; }
+      F.cur = null; renderFinale();
+    });
+    return;
+  }
+  const grid = el('div', 'fin-opts');
+  q.options.forEach(o => {
+    const b = el('button', 'fin-opt', o); b.type = 'button';
+    if (q.done) {
+      b.disabled = true;
+      if (q.type === '檢索') { if (o === q.answer) b.classList.add('right'); else if (o === q.a) b.classList.add('wrong'); }
+      else if (o === q.a) b.setAttribute('aria-pressed', 'true');
+    } else b.addEventListener('click', async () => {
+      grid.querySelectorAll('button').forEach(x => x.disabled = true);
+      const r = await finStep('answer', { no: q.no, answer: o });
+      if (!r.ok) { finMsg.textContent = r.error; grid.querySelectorAll('button').forEach(x => x.disabled = false); return; }
+      const nq = r.questions.find(x => x.no === q.no);
+      if (q.type === '檢索') { F.cur = q.no; sfx(nq && nq.ok ? 'ok' : 'bad'); } else F.cur = null;
+      renderFinale();
+    });
+    grid.appendChild(b);
+  });
+  finBody.appendChild(grid);
+  if (q.done && q.type === '檢索') {
+    const n = el('p', 'notice' + (q.ok ? '' : ' warn'));
+    n.textContent = (q.ok ? '答對了！' : `答案是「${q.answer}」。`) + (q.page ? `（課本 ${q.page}）` : '') + (q.explain ? '\n' + q.explain : '');
+    n.style.whiteSpace = 'pre-line'; finBody.appendChild(n);
+    finBtn('下一題', 'primary', () => { F.cur = null; renderFinale(); });
+  }
+}
+function finFinal() {
+  const d = F.data;
+  if (d.blessing) finBody.appendChild(el('p', 'fin-bless', d.blessing));
+  if (d.recap && d.recap.length) {
+    finBody.appendChild(el('h3', 'fin-h', '這學期我們學了什麼'));
+    const ul = el('ul', 'fin-recap');
+    d.recap.forEach(r => { const li = el('li'); li.appendChild(el('b', '', r.unit)); li.appendChild(el('span', '', r.text)); ul.appendChild(li); });
+    finBody.appendChild(ul);
+  }
+  finBody.appendChild(el('h3', 'fin-h', '你重組的金鑰'));
+  finBody.appendChild(keysList(d.keys));
 }
 
 /* ══════════ 單元簡報：計分提醒與通關金鑰 ══════════ */
@@ -906,7 +1127,8 @@ syncEl.addEventListener('click', () => { if (Q.failed) pump(); });
 async function drain() { for (let i = 0; i < 150 && Q.items.length && !Q.failed; i++) await sleep(200); return !Q.items.length; }
 
 /* ══════════ 對話引擎 ══════════ */
-const G = { run: null, idx: 0, mode: 'idle', nodes: [], pos: 0, gen: 0, timer: 0, autoT: 0, auto: false, ff: false, scene: null, open: [], focus: null, choice: null, solvedNow: false, expNew: '' };
+const G = { run: null, idx: 0, mode: 'idle', nodes: [], pos: 0, gen: 0, timer: 0, autoT: 0, auto: false, ff: false, scene: null, open: [], focus: null, choice: null, solvedNow: false, expNew: '', lockUntil: 0 };
+const SOLVED_HOLD = 1000;   // 答完一句的題目後，這段時間內不換到下一句（避免多按一下 Enter 或多點一下就跳過「正確」）
 const SPEED = { slow: 62, normal: 36, fast: 16 };
 const dlg = byId('dlg'), nameEl = byId('dlg-name'), textEl = byId('dlg-text'), nextEl = byId('dlg-next'), tipEl = byId('dlg-tip');
 const actionsEl = byId('dlg-actions'), hintBtn = byId('b-hint'), submitBtn = byId('b-submit'), fbBtn = byId('b-fb');
@@ -1049,7 +1271,7 @@ function buildLine(box, line, hide) {
   return nodes;
 }
 function clearTaskUI() {
-  actionsEl.hidden = true; choicesEl.hidden = true; choicesEl.textContent = ''; noteEl.hidden = true; sheetEl.hidden = true; sheetBody.textContent = '';
+  actionsEl.hidden = true; choicesEl.hidden = true; choicesEl.textContent = ''; noteEl.hidden = true; sheetEl.hidden = true; sheetEl.classList.remove('done'); sheetBody.textContent = '';
   toastEl.textContent = ''; tipEl.textContent = ''; G.open = []; G.focus = null; G.choice = null;
 }
 function showLine(i) {
@@ -1057,6 +1279,7 @@ function showLine(i) {
   if (!line) return finishUnit();
   G.idx = i; G.solvedNow = false;
   clearTimeout(G.timer); clearTimeout(G.autoT);
+  stampEl.classList.remove('go');                     // 「正確」印章只屬於答題的那一句
   setScene(line.pic); clearTaskUI();
   nameEl.textContent = line.who; nameEl.hidden = !line.who;
   nameEl.classList.toggle('hero', !!line.who && line.who === st.meta.hero);
@@ -1094,7 +1317,7 @@ function scheduleAuto() {
 function advance() {
   if (view !== 'play' || overlayOpen()) return;
   if (G.mode === 'typing') return revealAll();
-  if (G.mode === 'wait') { clearTimeout(G.autoT); return showLine(G.idx + 1); }
+  if (G.mode === 'wait') { if (performance.now() < G.lockUntil) return; clearTimeout(G.autoT); return showLine(G.idx + 1); }
   if (G.mode === 'task') { const inp = firstInput(); if (inp) inp.focus({ preventScroll: true }); }
 }
 
@@ -1107,7 +1330,7 @@ function enterTask(ids) {
   const away = ids.filter(id => !line.ids.includes(id));
   if (away.length) {                                   // 空格在前面幾句：把那幾句列在「請完成這段話」
     const src = [...new Set(away.flatMap(id => st.src[id] || []))].sort((a, b) => a - b);
-    sheetBody.textContent = '';
+    sheetBody.textContent = ''; byId('sheet-h').textContent = '請完成這段話'; sheetEl.classList.remove('done');
     src.forEach(i => { const p = el('p'); buildLine(p, st.lines[i], false); sheetBody.appendChild(p); });
     sheetEl.hidden = false;
   }
@@ -1276,7 +1499,10 @@ function afterAnswer() {
     if (!toastEl.textContent) { const inp = open.map(id => byId('ans-' + id)).find(n => n); if (inp && task(G.focus).type === '填空') inp.focus({ preventScroll: true }); }
     return;
   }
-  submitBtn.hidden = true; hintBtn.hidden = true; tipEl.textContent = ''; sheetEl.hidden = true;
+  submitBtn.hidden = true; hintBtn.hidden = true; tipEl.textContent = '';
+  // 「請完成這段話」答完後留在畫面上，讓學生看到完整的句子；點畫面換到下一句時才收起來
+  if (!sheetEl.hidden) { sheetEl.classList.add('done'); byId('sheet-h').textContent = '這段話完成了'; }
+  G.lockUntil = performance.now() + SOLVED_HOLD;
   $$('.slot.now', screens.play).forEach(s => s.classList.remove('now'));
   G.mode = 'wait'; G.solvedNow = true; nextEl.hidden = false;
 }
@@ -1285,7 +1511,7 @@ submitBtn.addEventListener('click', e => { e.stopPropagation(); submit(); });
 
 /* ── 操作 ── */
 $$('.hbtn').forEach(b => b.addEventListener('click', () => b.blur()));   // 按完按鈕後，空白鍵仍然是「下一句」
-screens.play.addEventListener('click', e => { if (e.target.closest('button,input,textarea,a,.ov,.note,.choices,.sheet,.hud,.slot.pick')) return; advance(); });
+screens.play.addEventListener('click', e => { if (e.target.closest('button,input,textarea,a,.ov,.note,.choices,.sheet:not(.done),.hud,.slot.pick')) return; advance(); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') return closeOverlays();
   if (view !== 'play' || e.target.closest('input,textarea,button,a,.slot.pick')) return;
@@ -1410,8 +1636,8 @@ byId('b-db').addEventListener('click', () => {
 
 /* ══════════ 老師後台 ══════════ */
 const adminEl = byId('admin'), adLogin = byId('ad-login'), adDash = byId('ad-dash'), adMsg = byId('ad-msg'), adPane = byId('ad-pane');
-const A = { data: null, tab: 'units', cls: '', theme: '', stats: null };
-const TABS = [['units', '單元'], ['scores', '成績'], ['feedback', '題目回饋'], ['accounts', '帳號'], ['rules', '計分規則']];
+const A = { data: null, tab: 'units', cls: '', theme: '', stats: null, fin: null, finCls: '' };
+const TABS = [['units', '單元'], ['scores', '成績'], ['feedback', '題目回饋'], ['finale', '期末回饋'], ['accounts', '帳號'], ['rules', '計分規則']];
 const themeName = t => t.name || (t.domain ? `${t.domain}（故事名稱待定）` : `主題 ${t.no}`);
 const toLocalInput = ms => ms ? new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
 const fromLocalInput = v => v ? (new Date(v).getTime() || 0) : 0;
@@ -1455,7 +1681,7 @@ byId('ad-reload').addEventListener('click', async () => {
   adSay('重新讀取試算表…', true);
   const r = await call('adminRefresh');
   if (!r.ok && !r.adminRelogin) { adSay(r.error); return; }
-  A.stats = null; adminLoad('已重新讀取試算表。');
+  A.stats = null; A.fin = null; adminLoad('已重新讀取試算表。');
 });
 function renderAdmin() {
   const d = A.data, tabs = byId('ad-tabs'); tabs.textContent = '';
@@ -1467,7 +1693,7 @@ function renderAdmin() {
     tabs.appendChild(b);
   }
   adPane.textContent = '';
-  ({ units: adUnits, scores: adScores, feedback: adFeedback, accounts: adAccounts, rules: adRules })[A.tab]();
+  ({ units: adUnits, scores: adScores, feedback: adFeedback, finale: adFinale, accounts: adAccounts, rules: adRules })[A.tab]();
 }
 function adTable(heads) {
   const wrap = el('div', 'ad-scroll'), tb = el('table', 'ad-table'), hr = el('tr');
@@ -1576,6 +1802,69 @@ function statsCard() {
   }
   card.appendChild(wrap);
   return card;
+}
+
+/* ── 期末回饋（終章） ── */
+async function loadFinale() {
+  const r = await call('adminFinale');
+  if (!r.ok) { if (r.adminRelogin) return openAdmin(); adSay(r.error); return; }
+  A.fin = r; if (A.tab === 'finale') renderAdmin();
+}
+async function previewFinale(t) {
+  S.preview = true; adminShow(false); show('title');
+  const r = await openFinale(t.theme, true);
+  if (!r.ok) { S.preview = false; if (r.adminRelogin) return openAdmin(); adminShow(true); adSay(r.error); }
+}
+function adFinale() {
+  adPane.appendChild(el('p', 'ad-note', '學生完成一個主題的全部單元（含單元 0）後，主題選單最下面會出現「終章」：輸入最後一個單元的金鑰 → 依原曲歌詞的順序排好金鑰 → 學期回饋（檢索題不計分）→ 最終祝福。內容在「期末統整」試算表；學生的作答在「後台資料 › 期末回饋」。'));
+  if (!A.fin) { adPane.appendChild(el('p', 'ad-note', '讀取中…')); loadFinale(); return; }
+  const f = A.fin;
+  if (!f.configured) { adPane.appendChild(el('p', 'ad-note', '還沒有連上「期末統整」試算表：請把它的網址貼到「故事宇宙總表 › 宇宙設定」的「期末統整試算表」。')); return; }
+  const texts = f.themes.flatMap(t => t.questions.flatMap(q => q.texts || []));
+  const classes = [...new Set(texts.map(x => x.cls))].sort(byClass);
+  if (classes.length > 1) {
+    const bar = el('div', 'ad-row');
+    bar.appendChild(pick('心得的班級', [['', '全部']].concat(classes.map(c => [c, c + ' 班'])), A.finCls, v => { A.finCls = v; renderAdmin(); }));
+    adPane.appendChild(bar);
+  }
+  for (const t of f.themes) {
+    const card = el('section', 'ad-card'), head = el('div', 'ad-row');
+    head.appendChild(el('h2', '', `主題 ${t.theme}　${t.title}`));
+    if (t.ready) { const b = el('button', 'ad-btn', '試玩'); b.type = 'button'; b.addEventListener('click', () => previewFinale(t)); head.appendChild(b); }
+    card.appendChild(head);
+    card.appendChild(el('p', 'ad-note', t.ready ? `已完成 ${t.done} 人；進行中 ${t.started - t.done} 人。` : '還沒準備好：請到「期末統整」試算表填好每一段金鑰和「在原曲的順序」（1、2、3……不重複）。學生的主題選單上，終章會顯示「準備中」。'));
+    const ret = t.questions.filter(q => q.type === '檢索'), fb = t.questions.filter(q => q.type === '回饋'), rf = t.questions.filter(q => q.type === '心得');
+    if (ret.length) {
+      card.appendChild(el('h3', '', '課本概念複習（不計分）'));
+      const { wrap, tb } = adTable(['題號', '題目', '答案', ['作答人數', 'num'], ['答對率', 'num']]);
+      ret.forEach(q => {
+        const tr = el('tr'), rate = q.n ? q.correct / q.n : 0;
+        [['code', q.no], ['', q.q], ['', q.answer], ['num', String(q.n)]].forEach(([c, v]) => tr.appendChild(el('td', c, v)));
+        tr.appendChild(el('td', 'num' + (q.n && rate < .6 ? ' hot' : ''), q.n ? Math.round(rate * 100) + '%' : '—'));
+        tb.appendChild(tr);
+      });
+      card.appendChild(wrap);
+    }
+    if (fb.length) {
+      card.appendChild(el('h3', '', '課程回饋'));
+      const { wrap, tb } = adTable(['題號', '題目', ['人數', 'num'], '結果']);
+      fb.forEach(q => {
+        const tr = el('tr'), c = q.counts || {};
+        tr.appendChild(el('td', 'code', q.no)); tr.appendChild(el('td', '', q.q)); tr.appendChild(el('td', 'num', String(q.n)));
+        tr.appendChild(el('td', '', q.options.map(o => `${o} ${c[o] || 0}`).join('、')));
+        tb.appendChild(tr);
+      });
+      card.appendChild(wrap);
+    }
+    rf.forEach(q => {
+      const list = (q.texts || []).filter(x => !A.finCls || x.cls === A.finCls).sort(sortStudents);
+      card.appendChild(el('h3', '', `課程心得（${list.length} 則）`));
+      if (!list.length) card.appendChild(el('p', 'ad-note', '還沒有學生寫心得。'));
+      list.forEach(x => { const box = el('div', 'ad-fin-text'); box.appendChild(el('div', 'sub', `${x.cls} 班 ${x.seat} 號　${x.name}　${fmtFull(x.time)}`)); box.appendChild(el('p', '', x.text)); card.appendChild(box); });
+    });
+    adPane.appendChild(card);
+  }
+  if (!f.themes.length) adPane.appendChild(el('p', 'ad-note', '「期末統整」試算表的「設定」工作表還沒有任何主題。'));
 }
 
 /* ── 成績 ── */
