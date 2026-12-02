@@ -722,6 +722,14 @@ function setAdminToken(t) { S.adminToken = t || ''; try { if (t) sessionStorage.
 const API = String(window.GAME_API || '').trim();
 const hasGS = !!(window.google && google.script && google.script.run);
 
+/* 只讀取、重送也不會重複寫入的操作：連線失敗時自動重試（寫入類操作不自動重送，避免重複計分或重複建立；答題存檔另有自己的重試佇列）。 */
+const RETRY_READS = new Set(['boot', 'login', 'story', 'img', 'adminLogin', 'adminData', 'adminStats', 'adminRefresh']);
+const RETRY_WAIT = [800, 2000];
+const netErrText = why => why === 'offline' ? '目前沒有網路連線，請確認 Wi-Fi 或行動網路後再試一次。'
+  : why === 'busy' ? '後台暫時忙碌（Google 沒有回傳資料），請等幾秒後再試一次。'
+  : why === 'slow' ? '後台回應太慢（超過 30 秒），請稍後再試一次。'
+  : '連不上後台，請檢查網路後再試一次。';
+
 function call(action, data) {
   const isAdminCall = action.indexOf('admin') === 0 || S.preview;
   const req = Object.assign(
@@ -730,6 +738,7 @@ function call(action, data) {
     S.preview ? { preview: true } : {},
     data || {}
   );
+  const retries = RETRY_READS.has(action) ? RETRY_WAIT.length : 0;
   return new Promise(resolve => {
     const done = r => {
       r = r || { ok: false, retryable: true, error: '後台沒有回應，請再試一次。' };
@@ -737,25 +746,39 @@ function call(action, data) {
       if (r.relogin && !req.preview) signOut('登入已失效，請重新登入。');
       resolve(r);
     };
-    const neterr = () => resolve({ ok: false, net: true, retryable: true, error: '連不上後台，請檢查網路後再試一次。' });
-    try {
-      if (API) {
-        if (!/\/exec(\?|$)/.test(API)) {
-          return resolve({ ok: false, retryable: false, error: 'config.js 裡的後台網址格式不對（結尾應該是 /exec，不能貼 /edit 或 /dev）。' });
+    /* 連不上或回傳的不是資料：讀取類操作先自動重試，最後才顯示錯誤；原因記在 console 方便查。 */
+    const attempt = n => {
+      const fail = (why, detail) => {
+        try { console.warn('[後台連線失敗]', action, why, detail || '', '第', n + 1, '次'); } catch (e) {}
+        if (n < retries) return setTimeout(() => attempt(n + 1), RETRY_WAIT[n]);
+        const off = typeof navigator !== 'undefined' && navigator.onLine === false;
+        resolve({ ok: false, net: true, retryable: true, error: netErrText(off ? 'offline' : why) });
+      };
+      try {
+        if (API) {
+          if (!/\/exec(\?|$)/.test(API)) {
+            return resolve({ ok: false, retryable: false, error: 'config.js 裡的後台網址格式不對（結尾應該是 /exec，不能貼 /edit 或 /dev）。' });
+          }
+          const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+          let timedOut = false;
+          const timer = ctrl ? setTimeout(() => { timedOut = true; ctrl.abort(); }, 32000) : 0;
+          fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(req), signal: ctrl ? ctrl.signal : undefined })
+            .then(x => x.text().then(t => {
+              clearTimeout(timer);
+              let j = null; try { j = JSON.parse(t); } catch (e) {}
+              if (j && typeof j === 'object') return done(j);
+              fail('busy', 'HTTP ' + x.status + '：' + String(t).slice(0, 80).replace(/\s+/g, ' '));
+            }), e => { clearTimeout(timer); fail(timedOut ? 'slow' : 'net', e && e.message); });
+        } else if (window.MockServer) {
+          setTimeout(() => { let r; try { r = JSON.parse(JSON.stringify(window.MockServer.api(req))); } catch (e) { return fail('net', e && e.message); } done(r); }, 45);
+        } else if (hasGS) {
+          google.script.run.withSuccessHandler(done).withFailureHandler(e => fail('net', e && e.message)).api(req);
+        } else {
+          resolve({ ok: false, noApi: true, retryable: false, error: '這個網站還沒有連上後台（請在 config.js 貼上 Apps Script /exec 網址）。' });
         }
-        const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-        const timer = ctrl ? setTimeout(() => ctrl.abort(), 32000) : 0;
-        fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(req), signal: ctrl ? ctrl.signal : undefined })
-          .then(x => { clearTimeout(timer); return x.json(); })
-          .then(done, () => { clearTimeout(timer); neterr(); });
-      } else if (window.MockServer) {
-        setTimeout(() => { let r; try { r = JSON.parse(JSON.stringify(window.MockServer.api(req))); } catch (e) { return neterr(); } done(r); }, 45);
-      } else if (hasGS) {
-        google.script.run.withSuccessHandler(done).withFailureHandler(neterr).api(req);
-      } else {
-        resolve({ ok: false, noApi: true, retryable: false, error: '這個網站還沒有連上後台（請在 config.js 貼上 Apps Script /exec 網址）。' });
-      }
-    } catch (e) { neterr(); }
+      } catch (e) { fail('net', e && e.message); }
+    };
+    attempt(0);
   });
 }
 
@@ -2931,11 +2954,21 @@ function adRules() {
 
 /* ══════════ 啟動 ══════════ */
 fit(); show('title');
-(async () => {
-  authMsg.className = 'msg good'; authMsg.textContent = '連線中…';
+let bootLive = false, bootTimer = 0, bootTries = 0;
+async function startup() {
+  if (bootLive) return;
+  clearTimeout(bootTimer);
+  authMsg.className = 'msg good'; authMsg.textContent = bootTries ? '重新連線中…' : '連線中…';
   const r = await call('boot');
+  if (bootLive) return;
   authMsg.className = 'msg'; authMsg.textContent = '';
-  if (!r.ok) { showAuthError(r.error, r.noApi); return; }
+  if (!r.ok) {
+    /* 連線問題：自動重連（每 5 秒一次，最多 12 次）；其他錯誤（例如後台設定有誤）不重連 */
+    if (r.net && ++bootTries <= 12) { showAuthError(r.error + ' 正在自動重連…', false); bootTimer = setTimeout(startup, 5000); }
+    else showAuthError(r.error, r.noApi);
+    return;
+  }
+  bootLive = true;
   applyUniverse(r);
   if (r.user) {
     S.user = r.user; S.progress = r.progress || {}; S.clues = r.clues || [];
@@ -2946,7 +2979,9 @@ fit(); show('title');
     S.token = ''; persist();
   }
   if (location.hash === '#admin') openAdmin();
-})();
+}
+window.addEventListener('online', () => { if (!bootLive) { bootTries = 0; startup(); } });
+startup();
 })();
 </script>
 </body>
