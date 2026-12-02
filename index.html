@@ -954,12 +954,6 @@ function showAuthError(msg, isNoApi) {
   authMsg.className = 'msg';
   authMsg.textContent = '';
   authMsg.append(msg);
-  if (isNoApi) {
-    authMsg.append('　');
-    const a = el('a', '', '👉 點我打開試玩版（demo.html）');
-    a.href = 'demo.html';
-    authMsg.appendChild(a);
-  }
 }
 
 byId('auth-form').addEventListener('submit', async e => {
@@ -2498,7 +2492,7 @@ async function loadStats(u) {
   const card = adPane.querySelector('.ad-stats'); if (card) card.scrollIntoView({ block: 'start' });
 }
 
-async function previewRegrade(unit, id, add, full = false) {
+async function previewRegrade(unit, id, add, full = true) {
   adSay('預覽受影響學生名單中…', true);
   const r = await call('adminRegrade', { unit, id, add, apply: false, full });
   if (!r.ok) { adSay(r.error); return; }
@@ -2573,7 +2567,7 @@ function statsCard() {
       if (!b.ok && t.type === '填空' && t.id !== '金鑰') {
         const addB = el('button', 'ad-link', '➕算對'); addB.type = 'button'; addB.style.padding = '0 2px';
         addB.title = `把「${b.text}」加入正確答案並預覽補分`;
-        addB.addEventListener('click', () => previewRegrade(s.unit, t.id, b.text, false));
+        addB.addEventListener('click', () => previewRegrade(s.unit, t.id, b.text));
         pill.appendChild(addB);
       } else if (b.ok) {
         pill.append('✓已納入');
@@ -2584,11 +2578,11 @@ function statsCard() {
       const customB = el('button', 'ad-link', '＋手動新增同義詞'); customB.type = 'button';
       customB.addEventListener('click', () => {
         const w = prompt(`請輸入任務 ${t.id} 要新增的可接受答案：`);
-        if (w && w.trim()) previewRegrade(s.unit, t.id, w.trim(), false);
+        if (w && w.trim()) previewRegrade(s.unit, t.id, w.trim());
       });
       const recalcB = el('button', 'ad-link', '↻重算補分'); recalcB.type = 'button';
       recalcB.title = '若已直接在試算表改過答案，按此依目前答案補分';
-      recalcB.addEventListener('click', () => previewRegrade(s.unit, t.id, '', false));
+      recalcB.addEventListener('click', () => previewRegrade(s.unit, t.id, ''));
       badTd.appendChild(customB); badTd.appendChild(recalcB);
     }
     tr.appendChild(badTd);
@@ -2731,7 +2725,7 @@ function adFeedback() {
       quickRegrade.addEventListener('click', async () => {
         A.tab = 'units';
         await loadStats({ code: f.unit });
-        previewRegrade(f.unit, f.task, f.answer, false);
+        previewRegrade(f.unit, f.task, f.answer);
       });
       head.appendChild(quickRegrade);
     }
