@@ -1528,11 +1528,24 @@ function clearTaskUI() {
   setToast(''); tipEl.textContent = ''; G.open = []; G.focus = null; G.choice = null;
 }
 
+/* 解析要等「同一句」的空格全部答完才給，否則會洩漏同句後面空格的答案。
+   題目所在或作答的每一句（含延後作答的空格）都要答完。 */
+function explainReady(id) {
+  return S.story.lines
+    .filter(l => l.ids.includes(id) || l.open.includes(id))
+    .every(l => [...l.ids, ...l.open].every(x => rec(x).done));
+}
+/* 這一句可以看的解析：本句的空格，加上本句作答的題目所在原句的空格。 */
+function lineExplainIds(line) {
+  const src = line.open.flatMap(id => (S.story.src[id] || []).flatMap(i => S.story.lines[i].ids));
+  return [...new Set([...line.ids, ...line.open, ...src])]
+    .filter(id => rec(id).done && rec(id).explain && explainReady(id));
+}
+
 function updateExplainBtn() {
   const line = S.story && S.story.lines[G.idx];
   if (!line) { expBtn.hidden = true; return; }
-  const solvedWithExp = line.open.filter(id => rec(id).done && rec(id).explain);
-  expBtn.hidden = !solvedWithExp.length;
+  expBtn.hidden = !lineExplainIds(line).length;
   if (!expBtn.hidden && G.mode === 'wait') actionsEl.hidden = false;
 }
 
@@ -1695,7 +1708,7 @@ function refreshHint() {
 
 function showLineExplains() {
   const line = S.story.lines[G.idx]; if (!line) return;
-  const items = line.open.filter(id => rec(id).done && rec(id).explain);
+  const items = lineExplainIds(line);
   if (!items.length) return;
   noteEl.textContent = ''; noteEl.hidden = false; noteEl.classList.add('ok');
   noteEl.appendChild(el('h4', '', items.length > 1 ? '本句任務解析' : `任務${items[0]}　解析`));
@@ -1996,7 +2009,7 @@ byId('b-log').addEventListener('click', () => {
     col.appendChild(t);
     line.open.forEach(id => {
       const r = rec(id);
-      if (r.done && r.explain) col.appendChild(el('div', 'log-exp', `💡 任務${id}解析：${r.explain}`));
+      if (r.done && r.explain && explainReady(id)) col.appendChild(el('div', 'log-exp', `💡 任務${id}解析：${r.explain}`));
     });
     row.appendChild(col); body.appendChild(row);
   });
