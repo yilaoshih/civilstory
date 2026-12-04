@@ -1458,7 +1458,7 @@ function startRun(replay) {
   show('play'); updateHud(); syncHudHeight();
   showLine(G.idx);
 }
-function stopPlay() { G.gen++; clearTimeout(G.timer); clearTimeout(G.autoT); clearTimeout(G.fadeT); clearTimeout(G.maskT); G.mode = 'idle'; }
+function stopPlay() { stampEl.classList.remove('go'); G.gen++; clearTimeout(G.timer); clearTimeout(G.autoT); clearTimeout(G.fadeT); clearTimeout(G.maskT); G.mode = 'idle'; }
 
 function updateHud() {
   const st = S.story; if (!st || !G.run) return;
@@ -1962,6 +1962,8 @@ function afterAnswer() {
 }
 hintBtn.addEventListener('click', e => { e.stopPropagation(); useHint(); });
 submitBtn.addEventListener('click', e => { e.stopPropagation(); submit(); });
+// 印章播完就拿掉 go：否則畫面隱藏後再顯示（例如回選單再進單元），動畫會重播，一進去就出現「正確」。
+stampEl.addEventListener('animationend', () => stampEl.classList.remove('go'));
 
 /* ── 遊戲鍵盤與滑鼠操作 ── */
 $$('.hbtn').forEach(b => b.addEventListener('click', () => b.blur()));
