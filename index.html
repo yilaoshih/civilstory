@@ -153,6 +153,22 @@ label.f input:focus,label.f textarea:focus,label.f select:focus{outline:none;bor
 .above::-webkit-scrollbar-thumb{background:rgba(242,191,78,.6);border-radius:6px}
 .above::before{content:"";flex:1}
 .above > *{pointer-events:auto;flex:none}
+/* 閱讀資料面板（課本頁面）：開著時夾在 HUD 和對話框之間，學生可以邊看邊作答 */
+.reader{flex:1 1 0;min-height:calc(var(--sh)*.16);display:flex;flex-direction:column;pointer-events:auto;cursor:default;margin-bottom:calc(var(--u)*.8);
+  border:max(2px,calc(var(--u)*.2)) solid var(--gold);border-radius:calc(var(--u)*1.4);background:rgba(250,244,230,.98);overflow:hidden;box-shadow:0 calc(var(--u)*.5) calc(var(--u)*1.8) rgba(0,0,0,.5)}
+.reader[hidden]{display:none}
+.reader-bar{flex:none;display:flex;align-items:center;gap:calc(var(--u)*.5);flex-wrap:wrap;padding:calc(var(--u)*.45) calc(var(--u)*.8);background:#2b1e15;color:var(--cream)}
+.reader-bar b{font-size:max(12px,calc(var(--u)*1.3));margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.reader-bar span{display:flex;gap:calc(var(--u)*.5)}
+.reader-bar button{font:inherit;font-size:max(11.5px,calc(var(--u)*1.2));font-weight:700;padding:calc(var(--u)*.25) calc(var(--u)*.8);min-height:26px;border-radius:99px;border:1px solid rgba(241,226,191,.6);background:rgba(70,50,34,.95);color:var(--cream);cursor:pointer;white-space:nowrap}
+.reader-bar button:hover{background:var(--gold);color:#2b1e15}
+.reader-pages{flex:1;min-height:0;overflow:auto;padding:calc(var(--u)*.6);display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--u)*.8);touch-action:pan-x pan-y pinch-zoom;scrollbar-width:thin;scrollbar-color:rgba(120,85,40,.7) transparent}
+.reader-pages img{display:block;flex:none;max-width:none;height:auto;margin:0 auto;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.dock.reading .above{flex:0 1 auto;max-height:45%}
+.dock.reading .above::before{display:none}
+.reader.full{position:absolute;z-index:5;left:2%;right:2%;top:calc(var(--hud-h) + 6px);bottom:2%;margin:0}
+#b-read.nudge{animation:readNudge 1.6s ease-in-out infinite}
+@keyframes readNudge{0%,100%{box-shadow:0 0 0 0 rgba(242,191,78,0)}50%{box-shadow:0 0 0 4px rgba(242,191,78,.75)}}
 
 .dlg{position:relative;flex:0 0 auto;min-height:calc(var(--sh)*.30);display:flex;flex-direction:column;pointer-events:auto;cursor:pointer;
   border:max(2px,calc(var(--u)*.22)) solid var(--cream);border-radius:calc(var(--u)*2.2);
@@ -300,7 +316,7 @@ label.f input:focus,label.f textarea:focus,label.f select:focus{outline:none;bor
 #stage.portrait .log-line{grid-template-columns:4.2em 1fr;gap:.6em}
 
 /* Virtual keyboard open state on mobile: prevent HUD overlap & maximize typing space */
-#stage.kb-open .hud-right .hbtn:not(#b-menu){display:none}
+#stage.kb-open .hud-right .hbtn:not(#b-menu):not(#b-read){display:none}
 #stage.kb-open .hud{padding:4px 8px}
 #stage.kb-open .dlg{min-height:0;padding:calc(var(--u)*2) calc(var(--u)*1.8) calc(var(--u)*.8)}
 #stage.kb-open .title-wrap{align-items:start;align-content:start;padding-top:calc(var(--u)*1.4)}
@@ -532,6 +548,7 @@ label.f input:focus,label.f textarea:focus,label.f select:focus{outline:none;bor
         <button class="hbtn" id="b-prev" type="button" title="回看上一句對話（快捷鍵 ←）">◀ 上一句</button>
         <button class="hbtn" id="b-auto" type="button" aria-pressed="false">自動</button>
         <button class="hbtn" id="b-ff" type="button" aria-pressed="false">快轉</button>
+        <button class="hbtn" id="b-read" type="button" aria-pressed="false" hidden>📖 課本</button>
         <button class="hbtn" id="b-log" type="button">紀錄</button>
         <button class="hbtn" id="b-set" type="button">設定</button>
         <button class="hbtn" id="b-menu" type="button">選單</button>
@@ -539,7 +556,18 @@ label.f input:focus,label.f textarea:focus,label.f select:focus{outline:none;bor
     </div>
     <div class="toast-wrap"><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
     <div class="stamp" id="stamp" aria-hidden="true">正確</div>
-    <div class="dock">
+    <div class="dock" id="dock">
+      <section class="reader" id="reader" aria-label="閱讀資料" hidden>
+        <div class="reader-bar">
+          <b id="reader-ttl"></b>
+          <span id="reader-jump"></span>
+          <button type="button" id="reader-out" title="縮小">－</button>
+          <button type="button" id="reader-in" title="放大">＋</button>
+          <button type="button" id="reader-full">放大閱讀</button>
+          <button type="button" id="reader-x">收起</button>
+        </div>
+        <div class="reader-pages" id="reader-pages"></div>
+      </section>
       <div class="above" id="above">
         <div class="sheet onpaper" id="sheet" hidden><h4 id="sheet-h">請完成這段話</h4><div class="talk" id="sheet-body"></div></div>
         <div class="choices" id="choices" hidden></div>
@@ -1242,6 +1270,8 @@ function showBrief() {
   else if (st.late) { nt.textContent = `這個單元的計分時間已經過了（截止時間 ${fmtTime(st.due)}）。現在作答只當作練習，不會算進成績。`; nt.classList.add('warn'); }
   else if (st.due) nt.textContent = `計分到 ${fmtTime(st.due)}。卡住時可先按「看提示」（${st.rules.hint ? '微幅扣分' : '不扣分'}），切勿盲目亂猜喔！`;
   else nt.textContent = `闖關提醒：請對照課本找答案。卡住時可先按「看提示」（${st.rules.hint ? '微幅扣分' : '不扣分'}），盲猜答錯會扣分喔！`;
+  const rdg = readingFor(st.code);
+  if (rdg) nt.append(el('br'), `📖 這個單元要用的課本內容已經放在遊戲裡：開始後按畫面右上角的「${rdg.btn || '📖 課本'}」，就能邊看邊作答。`);
 
   const needGate = !!m.gate && !st.state.gate && !replay;
   byId('br-gate').hidden = !needGate;
@@ -1455,7 +1485,7 @@ function startRun(replay) {
   byId('hud-unit').textContent = [st.meta.series, st.meta.title].filter(Boolean).join('　');
   byId('hud-mode').hidden = !(G.run.practice || st.preview);
   byId('hud-mode').textContent = st.preview ? '試玩中，不列入成績' : '練習中，不計分';
-  show('play'); updateHud(); syncHudHeight();
+  show('play'); setupReader(st.code); updateHud(); syncHudHeight();
   showLine(G.idx);
 }
 function stopPlay() { stampEl.classList.remove('go'); G.gen++; clearTimeout(G.timer); clearTimeout(G.autoT); clearTimeout(G.fadeT); clearTimeout(G.maskT); G.mode = 'idle'; }
@@ -1965,13 +1995,72 @@ submitBtn.addEventListener('click', e => { e.stopPropagation(); submit(); });
 // 印章播完就拿掉 go：否則畫面隱藏後再顯示（例如回選單再進單元），動畫會重播，一進去就出現「正確」。
 stampEl.addEventListener('animationend', () => stampEl.classList.remove('go'));
 
+/* ══════════ 閱讀資料（課本頁面）══════════
+   課本缺頁、學生需要看內容作答的單元：把頁面圖片放在 img/read/，在下面登記單元代號。
+   有登記的單元，遊戲畫面右上角會出現「📖 課本」按鈕，面板開在對話框上方，可以邊看邊作答。 */
+const READINGS = {
+  '1-0': { btn: '📖 課本 p.30–31', title: '閱讀與解題策略（課本第 30–31 頁）',
+    pages: [{ name: 'p.30', src: 'img/read/1-0-p30.jpg' }, { name: 'p.31', src: 'img/read/1-0-p31.jpg' }] }
+};
+const RD = { cfg: null, zoom: 1, full: false };
+const readerEl = byId('reader'), readBtn = byId('b-read'), dockEl = byId('dock');
+const readingFor = code => READINGS[code] || null;
+function setupReader(code) {
+  RD.cfg = readingFor(code); RD.zoom = 1; RD.full = stage.classList.contains('portrait'); // 手機直式空間小，預設整面閱讀
+  closeReader();
+  readBtn.hidden = !RD.cfg;
+  if (!RD.cfg) return;
+  readBtn.textContent = RD.cfg.btn || '📖 課本';
+  byId('reader-ttl').textContent = RD.cfg.title || '閱讀資料';
+  const pages = byId('reader-pages'), jump = byId('reader-jump');
+  pages.textContent = ''; jump.textContent = '';
+  RD.cfg.pages.forEach((pg, i) => {
+    const im = document.createElement('img');
+    im.alt = `${RD.cfg.title || '閱讀資料'} ${pg.name || ''}`; im.dataset.src = pg.src;
+    pages.appendChild(im);
+    if (RD.cfg.pages.length > 1) {
+      const b = el('button', '', pg.name || `第 ${i + 1} 頁`); b.type = 'button';
+      b.addEventListener('click', e => { e.stopPropagation(); pages.scrollTo({ top: im.offsetTop - pages.offsetTop - 6, behavior: 'smooth' }); });
+      jump.appendChild(b);
+    }
+  });
+  let seen = false; try { seen = !!localStorage.getItem('civil-read-seen:' + code); } catch (e) {}
+  readBtn.classList.toggle('nudge', !seen);
+}
+function sizeReaderPages() {
+  if (readerEl.hidden) return;
+  const box = byId('reader-pages');
+  const w = Math.max(160, (box.clientWidth - 20) * RD.zoom);
+  $$('img', box).forEach(im => { im.style.width = w + 'px'; });
+}
+function openReader() {
+  if (!RD.cfg) return;
+  $$('img', readerEl).forEach(im => { if (!im.getAttribute('src')) im.src = im.dataset.src; });
+  readerEl.hidden = false; dockEl.classList.add('reading');
+  readerEl.classList.toggle('full', RD.full);
+  byId('reader-full').textContent = RD.full ? '縮回上方' : '放大閱讀';
+  readBtn.setAttribute('aria-pressed', 'true'); readBtn.classList.remove('nudge');
+  try { localStorage.setItem('civil-read-seen:' + S.story.code, '1'); } catch (e) {}
+  sizeReaderPages();
+}
+function closeReader() {
+  readerEl.hidden = true; readerEl.classList.remove('full'); dockEl.classList.remove('reading');
+  readBtn.setAttribute('aria-pressed', 'false');
+}
+readBtn.addEventListener('click', e => { e.stopPropagation(); readerEl.hidden ? openReader() : closeReader(); });
+byId('reader-x').addEventListener('click', e => { e.stopPropagation(); closeReader(); });
+byId('reader-full').addEventListener('click', e => { e.stopPropagation(); RD.full = !RD.full; openReader(); });
+byId('reader-in').addEventListener('click', e => { e.stopPropagation(); RD.zoom = Math.min(3, RD.zoom + .25); sizeReaderPages(); });
+byId('reader-out').addEventListener('click', e => { e.stopPropagation(); RD.zoom = Math.max(.5, RD.zoom - .25); sizeReaderPages(); });
+if (window.ResizeObserver) new ResizeObserver(sizeReaderPages).observe(byId('reader-pages'));
+
 /* ── 遊戲鍵盤與滑鼠操作 ── */
 $$('.hbtn').forEach(b => b.addEventListener('click', () => b.blur()));
-screens.play.addEventListener('click', e => { if (e.target.closest('button,input,textarea,select,a,.ov,.note,.choices,.sheet,.hud,.toast,.slot.pick')) return; advance(); });
+screens.play.addEventListener('click', e => { if (e.target.closest('button,input,textarea,select,a,.ov,.note,.choices,.sheet,.hud,.toast,.slot.pick,.reader')) return; advance(); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (overlayOpen()) { e.preventDefault(); closeOverlays(); } return; }
   if (!busyEl.hidden || view !== 'play' || overlayOpen()) return;
-  if (e.target.closest('input,textarea,select,button,a,.slot.pick')) return;
+  if (e.target.closest('input,textarea,select,button,a,.slot.pick,.reader')) return;
   if (e.key === 'ArrowLeft') { e.preventDefault(); goPrevLine(); return; }
   if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); advance(); }
 });
