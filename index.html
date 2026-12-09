@@ -154,17 +154,20 @@ label.f input:focus,label.f textarea:focus,label.f select:focus{outline:none;bor
 .above::before{content:"";flex:1}
 .above > *{pointer-events:auto;flex:none}
 /* 閱讀資料面板（課本頁面）：開著時夾在 HUD 和對話框之間，學生可以邊看邊作答 */
-.reader{flex:1 1 0;min-height:calc(var(--sh)*.16);display:flex;flex-direction:column;pointer-events:auto;cursor:default;margin-bottom:calc(var(--u)*.8);
+.reader{flex:1 1 0;min-height:calc(var(--sh)*.28);display:flex;flex-direction:column;pointer-events:auto;cursor:default;margin-bottom:calc(var(--u)*.8);
   border:max(2px,calc(var(--u)*.2)) solid var(--gold);border-radius:calc(var(--u)*1.4);background:rgba(250,244,230,.98);overflow:hidden;box-shadow:0 calc(var(--u)*.5) calc(var(--u)*1.8) rgba(0,0,0,.5)}
 .reader[hidden]{display:none}
 .reader-bar{flex:none;display:flex;align-items:center;gap:calc(var(--u)*.5);flex-wrap:wrap;padding:calc(var(--u)*.45) calc(var(--u)*.8);background:#2b1e15;color:var(--cream)}
 .reader-bar b{font-size:max(12px,calc(var(--u)*1.3));margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.reader-bar span{display:flex;gap:calc(var(--u)*.5)}
+.reader-bar .reader-nav{display:flex;align-items:center;gap:calc(var(--u)*.4)}
+.reader-bar em{font-style:normal;font-weight:700;font-size:max(12px,calc(var(--u)*1.25));min-width:4.5em;text-align:center;white-space:nowrap}
+.reader-bar em small{display:block;font-size:.78em;font-weight:400;color:var(--gold)}
+.reader-bar button:disabled{opacity:.35;cursor:default;background:rgba(70,50,34,.95);color:var(--cream)}
 .reader-bar button{font:inherit;font-size:max(11.5px,calc(var(--u)*1.2));font-weight:700;padding:calc(var(--u)*.25) calc(var(--u)*.8);min-height:26px;border-radius:99px;border:1px solid rgba(241,226,191,.6);background:rgba(70,50,34,.95);color:var(--cream);cursor:pointer;white-space:nowrap}
 .reader-bar button:hover{background:var(--gold);color:#2b1e15}
 .reader-pages{flex:1;min-height:0;overflow:auto;padding:calc(var(--u)*.6);display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--u)*.8);touch-action:pan-x pan-y pinch-zoom;scrollbar-width:thin;scrollbar-color:rgba(120,85,40,.7) transparent}
 .reader-pages img{display:block;flex:none;max-width:none;height:auto;margin:0 auto;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25)}
-.dock.reading .above{flex:0 1 auto;max-height:45%}
+.dock.reading .above{flex:0 1 auto;max-height:32%}
 .dock.reading .above::before{display:none}
 .reader.full{position:absolute;z-index:5;left:2%;right:2%;top:calc(var(--hud-h) + 6px);bottom:2%;margin:0}
 #b-read.nudge{animation:readNudge 1.6s ease-in-out infinite}
@@ -560,7 +563,7 @@ label.f input:focus,label.f textarea:focus,label.f select:focus{outline:none;bor
       <section class="reader" id="reader" aria-label="閱讀資料" hidden>
         <div class="reader-bar">
           <b id="reader-ttl"></b>
-          <span id="reader-jump"></span>
+          <span class="reader-nav"><button type="button" id="reader-prev" title="上一頁">◀</button><em id="reader-pg"></em><button type="button" id="reader-next" title="下一頁">▶</button></span>
           <button type="button" id="reader-out" title="縮小">－</button>
           <button type="button" id="reader-in" title="放大">＋</button>
           <button type="button" id="reader-full">放大閱讀</button>
@@ -1271,7 +1274,7 @@ function showBrief() {
   else if (st.due) nt.textContent = `計分到 ${fmtTime(st.due)}。卡住時可先按「看提示」（${st.rules.hint ? '微幅扣分' : '不扣分'}），切勿盲目亂猜喔！`;
   else nt.textContent = `闖關提醒：請對照課本找答案。卡住時可先按「看提示」（${st.rules.hint ? '微幅扣分' : '不扣分'}），盲猜答錯會扣分喔！`;
   const rdg = readingFor(st.code);
-  if (rdg) nt.append(el('br'), `📖 這個單元要用的課本內容已經放在遊戲裡：開始後按畫面右上角的「${rdg.btn || '📖 課本'}」，就能邊看邊作答。`);
+  if (rdg) nt.append(el('br'), `📖 這個單元要用的課本內容已經放在遊戲裡：開始後按畫面右上角的「${rdg.btn || '📖 課本'}」，就能邊看邊作答；作答時會自動翻到那一題要看的頁面。`);
 
   const needGate = !!m.gate && !st.state.gate && !replay;
   byId('br-gate').hidden = !needGate;
@@ -1580,7 +1583,7 @@ function updateExplainBtn() {
 }
 
 function showLine(i) {
-  const st = S.story, line = st.lines[i];
+  const st = S.story, line = st.lines[i]; setTimeout(syncReaderToTask, 0);
   if (!line) return finishUnit();
   G.idx = i; G.solvedNow = false;
   clearTimeout(G.timer); clearTimeout(G.autoT);
@@ -1662,6 +1665,7 @@ function syncSubmitButton() {
 function enterTask(ids) {
   const st = S.story, line = st.lines[G.idx];
   G.mode = 'task'; G.open = ids.slice(); nextEl.hidden = true; actionsEl.hidden = false; hintBtn.hidden = false;
+  setTimeout(syncReaderToTask, 0);
   updateExplainBtn();
   const away = ids.filter(id => !line.ids.includes(id));
   if (away.length) {
@@ -1705,7 +1709,7 @@ function enterTask(ids) {
 }
 
 function setFocus(id) {
-  G.focus = id;
+  G.focus = id; RD.last = id; setTimeout(syncReaderToTask, 0);
   $$('.slot.now', screens.play).forEach(s => s.classList.remove('now'));
   const t = task(id);
   if (t.type !== '填空') slotsOf(id).forEach(s => s.classList.add('now'));
@@ -1896,6 +1900,7 @@ function submit() {
 function openChoices(id, keepFocus) {
   const t = task(id), r = rec(id);
   G.choice = id; choicesEl.textContent = ''; choicesEl.hidden = false;
+  RD.last = id; setTimeout(syncReaderToTask, 0);
   choicesEl.appendChild(el('p', 'q', `任務${id}　${t.q || (t.type === '複選' ? '選出所有正確的答案' : '選一個答案')}`));
   const grid = el('div', 'opts');
   for (const o of t.options) {
@@ -1999,33 +2004,68 @@ stampEl.addEventListener('animationend', () => stampEl.classList.remove('go'));
    課本缺頁、學生需要看內容作答的單元：把頁面圖片放在 img/read/，在下面登記單元代號。
    有登記的單元，遊戲畫面右上角會出現「📖 課本」按鈕，面板開在對話框上方，可以邊看邊作答。 */
 const READINGS = {
-  '1-0': { btn: '📖 課本 p.30–31', title: '閱讀與解題策略（課本第 30–31 頁）',
-    pages: [{ name: 'p.30', src: 'img/read/1-0-p30.jpg' }, { name: 'p.31', src: 'img/read/1-0-p31.jpg' }] }
+  '1-0': { btn: '📖 課本', title: '閱讀與解題策略（課本第 30–31 頁）',
+    pages: [{ name: 'p.30', src: 'img/read/1-0-p30.jpg' }, { name: 'p.31', src: 'img/read/1-0-p31.jpg' }],
+    // 每道任務要對照哪一頁：[頁面名稱, 捲到這頁的哪個位置（0 是頁首、0.5 是一半）]。作答到這題時，面板會自動翻過去。
+    taskPage: { '1-1': ['p.30', .06], '1-2': ['p.30', .2], '1-3': ['p.30', .2], '2-1': ['p.30', .33], '2-2': ['p.31', .1], '2-3': ['p.31', .25],
+      '3-1': ['p.30', .51], '3-2': ['p.30', .51], '4-1': ['p.30', .56], '4-2': ['p.30', .56], '4-3': ['p.30', .56],
+      '5-1': ['p.31', .56], '5-2': ['p.31', .56], '5-3': ['p.31', .56] } }
 };
-const RD = { cfg: null, zoom: 1, full: false };
+const RD = { cfg: null, zoom: 1, full: false, page: 0, taskId: '' };
 const readerEl = byId('reader'), readBtn = byId('b-read'), dockEl = byId('dock');
 const readingFor = code => READINGS[code] || null;
+function pageIndexOf(name) { const i = RD.cfg ? RD.cfg.pages.findIndex(pg => pg.name === name) : -1; return i < 0 ? 0 : i; }
+/* 目前在作答哪一題、它對照哪一頁（沒在作答或沒登記時回傳 -1） */
+function taskPageNow() {
+  if (!RD.cfg || !RD.cfg.taskPage || G.mode !== 'task') return { id: '', idx: -1 };
+  const ids = [RD.last, G.focus, ...G.open].filter(id => G.open.includes(id)).filter(id => id && !rec(id).done);
+  const id = ids.find(x => RD.cfg.taskPage[x]);
+  if (!id) return { id: '', idx: -1, at: 0 };
+  const v = [].concat(RD.cfg.taskPage[id]);
+  return { id, idx: pageIndexOf(v[0]), at: Number(v[1]) || 0 };
+}
 function setupReader(code) {
-  RD.cfg = readingFor(code); RD.zoom = 1; RD.full = stage.classList.contains('portrait'); // 手機直式空間小，預設整面閱讀
+  RD.cfg = readingFor(code); RD.zoom = 1; RD.full = stage.classList.contains('portrait'); RD.page = 0; RD.taskId = ''; RD.last = ''; // 手機直式空間小，預設整面閱讀
   closeReader();
   readBtn.hidden = !RD.cfg;
   if (!RD.cfg) return;
-  readBtn.textContent = RD.cfg.btn || '📖 課本';
   byId('reader-ttl').textContent = RD.cfg.title || '閱讀資料';
-  const pages = byId('reader-pages'), jump = byId('reader-jump');
-  pages.textContent = ''; jump.textContent = '';
-  RD.cfg.pages.forEach((pg, i) => {
-    const im = document.createElement('img');
-    im.alt = `${RD.cfg.title || '閱讀資料'} ${pg.name || ''}`; im.dataset.src = pg.src;
-    pages.appendChild(im);
-    if (RD.cfg.pages.length > 1) {
-      const b = el('button', '', pg.name || `第 ${i + 1} 頁`); b.type = 'button';
-      b.addEventListener('click', e => { e.stopPropagation(); pages.scrollTo({ top: im.offsetTop - pages.offsetTop - 6, behavior: 'smooth' }); });
-      jump.appendChild(b);
-    }
-  });
+  const pages = byId('reader-pages'); pages.textContent = '';
+  const im = document.createElement('img'); im.id = 'reader-img'; pages.appendChild(im);
+  byId('reader-prev').hidden = byId('reader-next').hidden = RD.cfg.pages.length < 2;
+  syncReadBtn();
   let seen = false; try { seen = !!localStorage.getItem('civil-read-seen:' + code); } catch (e) {}
   readBtn.classList.toggle('nudge', !seen);
+}
+function syncReadBtn() {
+  if (!RD.cfg) return;
+  const t = taskPageNow();
+  readBtn.textContent = (RD.cfg.btn || '📖 課本') + (t.idx >= 0 ? ' ' + RD.cfg.pages[t.idx].name : '');
+}
+function showReaderPage(i, at) {
+  const n = RD.cfg.pages.length; RD.page = Math.max(0, Math.min(n - 1, i));
+  const pg = RD.cfg.pages[RD.page], im = byId('reader-img');
+  if (im.getAttribute('src') !== pg.src) { im.src = pg.src; im.alt = `${RD.cfg.title || '閱讀資料'} ${pg.name || ''}`; }
+  const lab = byId('reader-pg'); lab.textContent = pg.name || `第 ${RD.page + 1} 頁`;
+  const t = taskPageNow();
+  if (t.idx === RD.page) lab.appendChild(el('small', '', `任務 ${t.id} 看這頁`));
+  byId('reader-prev').disabled = RD.page === 0; byId('reader-next').disabled = RD.page === n - 1;
+  const box = byId('reader-pages');
+  RD.at = at || 0;
+  const go = () => { box.scrollTop = Math.max(0, RD.at * im.offsetHeight - 4); };
+  im.onload = null;
+  if (im.complete && im.naturalWidth) go(); else im.onload = () => { im.onload = null; sizeReaderPages(); go(); };
+  RD.cfg.pages.forEach(p => { const pre = new Image(); pre.src = p.src; }); // 先載入其他頁，翻頁不用等
+}
+/* 換到新的題目時呼叫：按鈕顯示對照頁，面板開著就自動翻過去 */
+function syncReaderToTask() {
+  if (!RD.cfg) return;
+  syncReadBtn();
+  const t = taskPageNow();
+  if (t.id === RD.taskId) return;
+  RD.taskId = t.id;
+  if (!readerEl.hidden && t.idx >= 0) showReaderPage(t.idx, t.at);
+  else if (!readerEl.hidden) showReaderPage(RD.page);
 }
 function sizeReaderPages() {
   if (readerEl.hidden) return;
@@ -2035,9 +2075,11 @@ function sizeReaderPages() {
 }
 function openReader() {
   if (!RD.cfg) return;
-  $$('img', readerEl).forEach(im => { if (!im.getAttribute('src')) im.src = im.dataset.src; });
+  const t = taskPageNow(); RD.taskId = t.id;
   readerEl.hidden = false; dockEl.classList.add('reading');
   readerEl.classList.toggle('full', RD.full);
+  sizeReaderPages();
+  showReaderPage(t.idx >= 0 ? t.idx : RD.page, t.idx >= 0 ? t.at : 0);
   byId('reader-full').textContent = RD.full ? '縮回上方' : '放大閱讀';
   readBtn.setAttribute('aria-pressed', 'true'); readBtn.classList.remove('nudge');
   try { localStorage.setItem('civil-read-seen:' + S.story.code, '1'); } catch (e) {}
@@ -2049,9 +2091,11 @@ function closeReader() {
 }
 readBtn.addEventListener('click', e => { e.stopPropagation(); readerEl.hidden ? openReader() : closeReader(); });
 byId('reader-x').addEventListener('click', e => { e.stopPropagation(); closeReader(); });
-byId('reader-full').addEventListener('click', e => { e.stopPropagation(); RD.full = !RD.full; openReader(); });
+byId('reader-full').addEventListener('click', e => { e.stopPropagation(); RD.full = !RD.full; readerEl.classList.toggle('full', RD.full); byId('reader-full').textContent = RD.full ? '縮回上方' : '放大閱讀'; sizeReaderPages(); });
 byId('reader-in').addEventListener('click', e => { e.stopPropagation(); RD.zoom = Math.min(3, RD.zoom + .25); sizeReaderPages(); });
 byId('reader-out').addEventListener('click', e => { e.stopPropagation(); RD.zoom = Math.max(.5, RD.zoom - .25); sizeReaderPages(); });
+byId('reader-prev').addEventListener('click', e => { e.stopPropagation(); showReaderPage(RD.page - 1); });
+byId('reader-next').addEventListener('click', e => { e.stopPropagation(); showReaderPage(RD.page + 1); });
 if (window.ResizeObserver) new ResizeObserver(sizeReaderPages).observe(byId('reader-pages'));
 
 /* ── 遊戲鍵盤與滑鼠操作 ── */
