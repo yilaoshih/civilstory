@@ -1575,6 +1575,17 @@ function lineExplainIds(line) {
     .filter(id => rec(id).done && rec(id).explain && explainReady(id));
 }
 
+/* 同一句好幾格的解析文字一樣（試算表常整組貼同一段），只顯示一次，標題合併任務編號。 */
+function groupExplains(ids) {
+  const groups = [];
+  ids.forEach(id => {
+    const text = String(rec(id).explain).trim();
+    const g = groups.find(x => x.text === text);
+    if (g) g.ids.push(id); else groups.push({ text, ids: [id] });
+  });
+  return groups;
+}
+
 function updateExplainBtn() {
   const line = S.story && S.story.lines[G.idx];
   if (!line) { expBtn.hidden = true; return; }
@@ -1745,11 +1756,12 @@ function showLineExplains() {
   const items = lineExplainIds(line);
   if (!items.length) return;
   noteEl.textContent = ''; noteEl.hidden = false; noteEl.classList.add('ok');
-  noteEl.appendChild(el('h4', '', items.length > 1 ? '本句任務解析' : `任務${items[0]}　解析`));
-  items.forEach(id => {
+  const groups = groupExplains(items);
+  noteEl.appendChild(el('h4', '', groups.length > 1 ? '本句任務解析' : `任務${groups[0].ids.join('、')}　解析`));
+  groups.forEach(g => {
     const p = el('p');
-    if (items.length > 1) p.appendChild(el('b', '', `【任務${id}】`));
-    p.append(rec(id).explain);
+    if (groups.length > 1) p.appendChild(el('b', '', `【任務${g.ids.join('、')}】`));
+    p.append(g.text);
     noteEl.appendChild(p);
   });
   setTimeout(() => { try { noteEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }, 40);
@@ -2142,10 +2154,8 @@ byId('b-log').addEventListener('click', () => {
       t.appendChild(el('mark', '', ansTxt));
     }
     col.appendChild(t);
-    line.open.forEach(id => {
-      const r = rec(id);
-      if (r.done && r.explain && explainReady(id)) col.appendChild(el('div', 'log-exp', `💡 任務${id}解析：${r.explain}`));
-    });
+    groupExplains(line.open.filter(id => { const r = rec(id); return r.done && r.explain && explainReady(id); }))
+      .forEach(g => col.appendChild(el('div', 'log-exp', `💡 任務${g.ids.join('、')}解析：${g.text}`)));
     row.appendChild(col); body.appendChild(row);
   });
   openOverlay(byId('ov-log'));
