@@ -1065,7 +1065,15 @@ function unitStatus(u) {
 }
 
 function renderHub() {
-  const uni = S.uni; if (!uni) return;
+  const uni = S.uni;
+  if (!uni) {
+    /* 故事資料還沒讀到（例如網路慢時先登入成功）：顯示讀取中並補讀一次，避免選單整片空白 */
+    byId('themes').textContent = ''; byId('theme-info').textContent = ''; byId('units').textContent = '';
+    const m = byId('hub-msg'); m.className = 'msg good hub-msg'; m.textContent = '故事選單讀取中…';
+    refreshHub();
+    return;
+  }
+  byId('hub-msg').className = 'msg hub-msg';
   byId('who-label').textContent = S.user ? `${S.user.cls} 班 ${S.user.seat} 號　${S.user.name}` : '';
   byId('b-clues').textContent = S.clues && S.clues.length ? `線索筆記本（${S.clues.length}）` : '線索筆記本';
   byId('b-db').hidden = !window.MockServer;
@@ -1214,13 +1222,25 @@ function applyCover() {
   const load = u => new Promise((res, rej) => { const im = new Image(); im.onload = () => res([u, im]); im.onerror = rej; im.src = u; });
   urls.reduce((p, u) => p.catch(() => load(u)), Promise.reject()).then(([u, im]) => use(u, im), () => use(''));
 }
-async function refreshHub() {
-  const r = await call('boot');
-  if (r.ok) {
-    applyUniverse(r);
-    if (r.user) { S.user = r.user; S.progress = r.progress || {}; S.clues = r.clues || []; }
-    if (view === 'hub') renderHub();
-  }
+let hubLoading = null;
+function refreshHub() {
+  if (hubLoading) return hubLoading;
+  hubLoading = (async () => {
+    const r = await call('boot');
+    hubLoading = null;
+    if (r.ok) {
+      bootLive = true; clearTimeout(bootTimer);
+      applyUniverse(r);
+      if (r.user) { S.user = r.user; S.progress = r.progress || {}; S.clues = r.clues || []; }
+      if (view === 'hub') renderHub();
+    } else if (view === 'hub' && !S.uni) {
+      const m = byId('hub-msg'); m.className = 'msg hub-msg'; m.textContent = '';
+      m.append(r.error || '故事選單讀取失敗。', ' ');
+      const b = el('button', 'btn', '再試一次'); b.type = 'button'; b.addEventListener('click', () => renderHub());
+      m.appendChild(b);
+    }
+  })();
+  return hubLoading;
 }
 
 /* ══════════ 單元簡報：計分提醒與自動帶入通關金鑰 ══════════ */
@@ -3122,7 +3142,10 @@ async function startup() {
   }
   bootLive = true;
   applyUniverse(r);
-  if (r.user) {
+  if (!r.user && S.user) {
+    /* 這次讀取是在登入前送出的，回來時學生已經登入：不要清掉剛登入的資料，直接補畫選單 */
+    if (view === 'hub') renderHub();
+  } else if (r.user) {
     S.user = r.user; S.progress = r.progress || {}; S.clues = r.clues || [];
     loadQueueFromStorage();
     show('hub');
